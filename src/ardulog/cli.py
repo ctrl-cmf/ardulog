@@ -4,7 +4,7 @@ import argparse
 import json
 import sys
 
-from . import __version__, report
+from . import __version__, plot, report
 from .parse import DEPTH_SOURCES, LogError, read
 from .summary import summarise
 
@@ -16,6 +16,7 @@ def build_parser():
     p.add_argument("log", help="path to a .tlog file")
     p.add_argument("--json", action="store_true", help="print JSON instead of text")
     p.add_argument("--csv", metavar="FILE", help="write depth and battery samples to FILE")
+    p.add_argument("--plot", metavar="FILE", help="save depth and battery plots to a PNG (needs matplotlib)")
     p.add_argument(
         "-t", "--threshold", type=float, default=0.5, metavar="M",
         help="depth in metres that counts as being under water (default 0.5)",
@@ -38,7 +39,9 @@ def main(argv=None):
         summary = summarise(log, args.threshold)
         if args.csv:
             report.write_csv(args.csv, log)
-    except (LogError, OSError) as exc:
+        if args.plot:
+            plot.save(args.plot, log)
+    except (LogError, plot.PlotError, OSError) as exc:
         print(f"ardulog: {exc}", file=sys.stderr)
         return 2
 
